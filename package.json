@@ -1,0 +1,17 @@
+{
+    "name": "wt2-10-yermekkyzy",
+    "version": "1.0.0",
+    "description": "Variant 10. University Course Platform. A1 calculator — GPA on the AITU scale",
+    "type": "module",
+    "main": "server.js",
+    "scripts": {
+        "start": "node server.js",
+        "dev": "node --watch server.js",
+        "test": "node --test"
+    },
+    "author": "Assel Yermekkyzy",
+    "license": "ISC",
+    "dependencies": {},
+    "devDependencies": {},
+    "private": true
+}
