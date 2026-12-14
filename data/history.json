@@ -1,0 +1,28 @@
+[
+  {
+    "id": "00000000-0000-4000-8000-000000000001",
+    "input": {
+      "courses": [
+        {
+          "name": "Seed record — Assel Yermekkyzy (250577)",
+          "credits": 3,
+          "percentage": 90
+        }
+      ]
+    },
+    "result": {
+      "courses": [
+        {
+          "name": "Seed record — Assel Yermekkyzy (250577)",
+          "credits": 3,
+          "percentage": 90,
+          "letter": "A−",
+          "gpaPoints": 3.67
+        }
+      ],
+      "totalCredits": 3,
+      "gpa": 3.67
+    },
+    "createdAt": "2026-09-01T00:00:00.000Z"
+  }
+]
