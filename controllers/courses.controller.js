@@ -45,3 +45,12 @@ export async function remove(req, res) {
   await coursesService.remove(req.course.id);
   res.redirect(303, '/courses?msg=deleted');
 }
+
+export async function listApi(req, res) {
+  const courses = await coursesService.list(req.query);
+  res.json(courses);
+}
+
+export function showApi(req, res) {
+  res.json(req.course);
+}

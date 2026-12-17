@@ -155,3 +155,30 @@ footer {
     font-size: 0.85rem;
   }
 }
+
+.course-row {
+  display: grid;
+  gap: 0.75rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px dashed #d8dde8;
+}
+.course-row:last-of-type { border-bottom: 0; }
+@media (min-width: 640px) {
+  .course-row { grid-template-columns: 2fr 1fr 1fr auto; align-items: end; }
+}
+
+.gpa strong { font-size: 1.5rem; color: #2557d6; }
+
+.letter {
+  display: inline-block;
+  min-width: 2.2rem;
+  text-align: center;
+  padding: 0.1rem 0.35rem;
+  border-radius: 6px;
+  font-weight: 600;
+}
+.letter-a { background: #e3f5e7; color: #146c2e; }
+.letter-b { background: #e7f3d9; color: #3d6b12; }
+.letter-c { background: #fdf3d7; color: #7a5a00; }
+.letter-d { background: #fde8d7; color: #8a3d00; }
+.letter-f { background: #fdecea; color: #a3221a; }
