@@ -1,6 +1,8 @@
-# WT2-10 — University Course Platform (Assignment 1)
+# WT2-10 — University Course Platform 
 
-**Variant 10 — University Course Platform.** Assignment 1: a plain Node.js web service that validates a list of courses, calculates the credit-weighted GPA on the AITU scale, stores every calculation in `data/history.json`, and serves an HTML form, a result page and a JSON API.
+**Variant 10 — University Course Platform.** 
+Assignment 2: Express 5 + EJS application for managing university courses (CRUD, search/filter/sort, JSON API) with the A1 GPA calculator
+kept as a feature.
 
 Author: Assel Yermekkyzy, 250577
 
@@ -14,26 +16,36 @@ npm start
 npm run dev
 ```
 
-## Endpoints
+## Pages
 
-| Method | Path | Input | Success | Errors |
-|---|---|---|---|---|
-| `GET` | `/` | — | `200` HTML, the form | — |
-| `GET` | `/style.css` | — | `200` `text/css` | — |
-| `GET` | `/app.js` | — | `200` `text/javascript` | — |
-| `POST` | `/calculate` | form body, `application/x-www-form-urlencoded`: repeated `name`, `credits`, `percentage` | `200` HTML result page | `400` HTML page with all errors and entered values kept; `413` if body > 10 KB |
-| `GET` | `/api/calculate` | repeated `credits`, `percentage`, optional `name` in the query string | `200` JSON `{ input, result, calculatedAt }` | `400` JSON `{ error: "ValidationError", details: { "<field>": "<message>" } }` |
-| `GET` | `/api/history` | `?limit=` 1–100, default 20 | `200` JSON array, newest first | `400` JSON for an invalid limit |
-| `GET` | `/api/history.csv` | — | `200` `text/csv`, `Content-Disposition: attachment; filename="history.csv"` | — |
-| `DELETE` | `/api/history` | — | `204`, empty body | — |
-| `GET` | `/about` | — | `200` HTML with name, ID, variant, domain | — |
-| any | unknown path | — | — | `404` HTML page (JSON `{ error: "NotFound", details }` for `/api/*`) |
-| any | wrong method on a known path | — | — | `405` with `Allow` header (JSON `{ error: "MethodNotAllowed", details }` for `/api/*`) |
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/` | Home |
+| GET | `/about` | Author, ID, variant, domain |
+| GET | `/courses` | List with `?q=&language=&sort=&order=` |
+| GET | `/courses/new` | New course form |
+| POST | `/courses` | Create → 303 to `/courses/:id?msg=created`; 400 form; 409 duplicate code |
+| GET | `/courses/:id` | Details |
+| GET | `/courses/:id/edit` | Edit form |
+| POST | `/courses/:id` | Update → 303 to `/courses/:id?msg=updated`; 400/404/409 |
+| POST | `/courses/:id/delete` | Delete → 303 to `/courses?msg=deleted` |
+| GET | `/calculator` | A1 GPA calculator as EJS view |
 
-### Example: successful API call
 
-```bash
-curl "http://localhost:3000/api/calculate?credits=3&credits=4&percentage=88&percentage=92"
+## JSON API
+
+| Method | Path | Success | Errors |
+|---|---|---|---|
+| GET | `/api/courses` | 200 array; same `q`, `language`, `sort`, `order` as the list | 400 `{ error, message, details }` |
+| GET | `/api/courses/:id` | 200 object | 404 `{ "error": "NotFound", "message": "…" }` |
+| GET | `/api/calculate` | 200 `{ input, result, calculatedAt }` | 400 `{ "error": "ValidationError", "details": … }` |
+
+
+## Business rule
+
+`code` is unique. Creating or updating a course with an existing `code` returns
+**409 Conflict** with `details.code = "Course code already exists"` shown under
+the field. This is enforced in `services/courses.service.js`.
 ```
 
 
@@ -45,18 +57,18 @@ curl "http://localhost:3000/api/calculate?credits=3&credits=4&percentage=88&perc
 
 ## Screenshots
 
-- `docs/screenshots/form.png` — the form page
-- `docs/screenshots/form-mobile-version.png` — the form page on mobile device
-- `docs/screenshots/form-filled.png` — the form page with filled data
-- `docs/screenshots/result.png` — result page with letters and GPA
-- `docs/screenshots/error.png` — browser HTML5 validation errors 
-- `docs/screenshots/error-400.png` — server-side validation errors 
-- `docs/screenshots/postman-api.png` — `GET /api/calculate` returning 200 JSON
+- `docs/screenshots/a2/a2-list.png` - the filtered list of courses
+- `docs/screenshots/a2/a2-form-errors.png` - the form with errors
+- `docs/screenshots/a2/a2-details.png` - detailed information about specific course
+- `docs/screenshots/a2/a2-404.png` - page not found error
+- `docs/screenshots/a2/a2-xss-test.png` - <script> test
+- `docs/screenshots/a2/a2-calculator.png` - calculator results
 
 ## Decisions
 
-1. The calculator takes a list of courses, so the form repeats the field names `credits`/`percentage`/`name` and the server reads them as arrays, which lets the form and the JSON API share one validation path.
-2. AITU bands are applied as continuous lower bounds (95 → A, 90 → A−, …, 25 → FX, 0 → F), so 94.5 grades as A−; all boundaries are pinned by tests.
-3. `data/history.json` holds a seed record with the author's name and ID, and all reads and writes go through one promise queue so concurrent requests cannot lose records.
-4. `GET /api/calculate` appends a history record even though GET should be safe because the assignment requires it; in a real API this endpoint would be POST.
-5. Credits validate as 1–10 per the variant card rather than AITU's 1–5, because the assignment says required fields may not be narrowed.
+1. Resource `courses` with fields from the variant card with `id`, `createdAt`, `updatedAt`.
+2. Business rule: unique `code` returns 409 Conflict, which is checked in the service via `findByCode`.
+3. List filter is `language` (enum) and search is over `code` and `title`, case-insensitive; sortable fields `title`, `credits`, `trimester`, `capacity`.
+4. Errors carry a semantic `code`. HTTP status mapping happens only in the error handler middleware, so services stay HTTP-free.
+5. Failed form POSTs re-render `courses/form` with typed values and per-field errors. Successful POSTs redirect 303 with `?msg=` (Post/Redirect/Get).
+6. A1 calculator uses a GET form. Its data comes in the query string, so the URL is shareable. `lib/calculator.js` and its tests stay unchanged.
