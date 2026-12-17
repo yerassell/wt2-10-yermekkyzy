@@ -1,0 +1,112 @@
+[
+  {
+    "id": "11111111-1111-4111-8111-111111111111",
+    "code": "WT2204",
+    "title": "Web Technologies 2",
+    "credits": 5,
+    "trimester": 5,
+    "language": "en",
+    "capacity": 30,
+    "createdAt": "2026-09-01T00:00:00.000Z",
+    "updatedAt": "2026-09-01T00:00:00.000Z"
+  },
+  {
+    "id": "22222222-2222-4222-8222-222222222222",
+    "code": "AP2205",
+    "title": "Advanced Programming 1",
+    "credits": 5,
+    "trimester": 5,
+    "language": "en",
+    "capacity": 40,
+    "createdAt": "2026-09-01T00:00:00.000Z",
+    "updatedAt": "2026-09-01T00:00:00.000Z"
+  },
+  {
+    "id": "33333333-3333-4333-8333-333333333333",
+    "code": "CO2303",
+    "title": "Computer Organisation and Architecture",
+    "credits": 5,
+    "trimester": 5,
+    "language": "en",
+    "capacity": 60,
+    "createdAt": "2026-09-01T00:00:00.000Z",
+    "updatedAt": "2026-09-01T00:00:00.000Z"
+  },
+  {
+    "id": "44444444-4444-4444-8444-444444444444",
+    "code": "CM2203",
+    "title": "Computational Mathematics",
+    "credits": 5,
+    "trimester": 5,
+    "language": "en",
+    "capacity": 35,
+    "createdAt": "2026-09-01T00:00:00.000Z",
+    "updatedAt": "2026-09-01T00:00:00.000Z"
+  },
+  {
+    "id": "55555555-5555-4555-8555-555555555555",
+    "code": "AD2305",
+    "title": "Advanced Databases (NoSQL)",
+    "credits": 5,
+    "trimester": 5,
+    "language": "en",
+    "capacity": 30,
+    "createdAt": "2026-09-01T00:00:00.000Z",
+    "updatedAt": "2026-09-01T00:00:00.000Z"
+  },
+  {
+    "id": "66666666-6666-4666-8666-666666666666",
+    "code": "OS2310",
+    "title": "Operating Systems",
+    "credits": 5,
+    "trimester": 4,
+    "language": "en",
+    "capacity": 50,
+    "createdAt": "2026-09-01T00:00:00.000Z",
+    "updatedAt": "2026-09-01T00:00:00.000Z"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777777777",
+    "code": "WT2201",
+    "title": "Web Technologies 1",
+    "credits": 5,
+    "trimester": 4,
+    "language": "en",
+    "capacity": 40,
+    "createdAt": "2026-09-01T00:00:00.000Z",
+    "updatedAt": "2026-09-01T00:00:00.000Z"
+  },
+  {
+    "id": "88888888-8888-4888-8888-888888888888",
+    "code": "RL2202",
+    "title": "Russian Language",
+    "credits": 5,
+    "trimester": 4,
+    "language": "ru",
+    "capacity": 30,
+    "createdAt": "2026-09-01T00:00:00.000Z",
+    "updatedAt": "2026-09-01T00:00:00.000Z"
+  },
+  {
+    "id": "99999999-9999-4999-8999-999999999999",
+    "code": "KL2301",
+    "title": "Kazakh language",
+    "credits": 5,
+    "trimester": 4,
+    "language": "kz",
+    "capacity": 45,
+    "createdAt": "2026-09-01T00:00:00.000Z",
+    "updatedAt": "2026-09-01T00:00:00.000Z"
+  },
+  {
+    "id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+    "code": "SR0001",
+    "title": "Seed record — Assel Yermekkyzy (250577)",
+    "credits": 3,
+    "trimester": 5,
+    "language": "en",
+    "capacity": 30,
+    "createdAt": "2026-09-01T00:00:00.000Z",
+    "updatedAt": "2026-09-01T00:00:00.000Z"
+  }
+]

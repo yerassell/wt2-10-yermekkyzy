@@ -23,7 +23,7 @@ if (rowsContainer && rowTemplate && addButton) {
   rowsContainer.addEventListener('click', (event) => {
     const button = event.target.closest('.remove-row');
     if (!button) return;
-    if (rows().length === 1) return; 
+    if (rows().length === 1) return;
     button.closest('.course-row').remove();
     refresh();
   });

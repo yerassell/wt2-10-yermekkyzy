@@ -1,0 +1,66 @@
+<%- include('../partials/header', { title: 'Courses — Course Platform' }) %>
+<h1>Courses</h1>
+<% if (msg === 'created') { %><p class="msg">Course created.</p><% } %>
+<% if (msg === 'updated') { %><p class="msg">Course updated.</p><% } %>
+<% if (msg === 'deleted') { %><p class="msg">Course deleted.</p><% } %>
+
+<form method="get" action="/courses" class="filters">
+  <label>Search
+    <input type="text" name="q" value="<%= query.q || '' %>" placeholder="Title or code">
+  </label>
+  <label>Language
+    <select name="language">
+      <option value="">All</option>
+      <option value="en" <%= query.language === 'en' ? 'selected' : '' %>>English</option>
+      <option value="ru" <%= query.language === 'ru' ? 'selected' : '' %>>Russian</option>
+      <option value="kz" <%= query.language === 'kz' ? 'selected' : '' %>>Kazakh</option>
+    </select>
+  </label>
+  <label>Sort by
+    <select name="sort">
+      <option value="title" <%= !query.sort || query.sort === 'title' ? 'selected' : '' %>>Title</option>
+      <option value="credits" <%= query.sort === 'credits' ? 'selected' : '' %>>Credits</option>
+      <option value="trimester" <%= query.sort === 'trimester' ? 'selected' : '' %>>Trimester</option>
+      <option value="capacity" <%= query.sort === 'capacity' ? 'selected' : '' %>>Capacity</option>
+    </select>
+  </label>
+  <label>Order
+    <select name="order">
+      <option value="asc" <%= !query.order || query.order === 'asc' ? 'selected' : '' %>>Ascending</option>
+      <option value="desc" <%= query.order === 'desc' ? 'selected' : '' %>>Descending</option>
+    </select>
+  </label>
+  <button type="submit">Apply</button>
+  <a href="/courses">Reset</a>
+</form>
+
+<p><a class="button" href="/courses/new">+ New course</a></p>
+
+<% if (courses.length === 0) { %>
+  <p>No courses found.</p>
+<% } else { %>
+  <table class="courses-table">
+    <thead>
+      <tr>
+        <th>Code</th><th>Title</th><th>Credits</th><th>Trimester</th><th>Language</th><th>Capacity</th><th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% for (const course of courses) { %>
+        <tr>
+          <td data-label="Code"><%= course.code %></td>
+          <td data-label="Title"><%= course.title %></td>
+          <td data-label="Credits"><%= course.credits %></td>
+          <td data-label="Trimester"><%= course.trimester %></td>
+          <td data-label="Language"><%= course.language %></td>
+          <td data-label="Capacity"><%= course.capacity %></td>
+          <td data-label="Actions">
+            <a href="/courses/<%= course.id %>">Show</a>
+            <a href="/courses/<%= course.id %>/edit">Edit</a>
+          </td>
+        </tr>
+      <% } %>
+    </tbody>
+  </table>
+<% } %>
+<%- include('../partials/footer') %>

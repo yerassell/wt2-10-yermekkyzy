@@ -1,0 +1,52 @@
+<%- include('../partials/header', { title: `${heading} — Course Platform` }) %>
+<h1><%= heading %></h1>
+
+<% if (formError) { %>
+  <div class="error-summary"><%= formError %></div>
+<% } %>
+<% if (errors && Object.keys(errors).length > 0) { %>
+  <div class="error-summary">
+    <p>Please fix the following:</p>
+    <ul>
+      <% for (const [field, msg] of Object.entries(errors)) { %>
+        <li><strong><%= field %></strong>: <%= msg %></li>
+      <% } %>
+    </ul>
+  </div>
+<% } %>
+
+<form method="post" action="<%= action %>" class="course-form">
+  <label>Code (e.g. WT2204)
+    <input name="code" type="text" required pattern="[A-Z]{2}[0-9]{4}" maxlength="6" value="<%= course.code || '' %>">
+    <% if (errors && errors.code) { %><span class="field-error"><%= errors.code %></span><% } %>
+  </label>
+  <label>Title
+    <input name="title" type="text" required minlength="2" maxlength="200" value="<%= course.title || '' %>">
+    <% if (errors && errors.title) { %><span class="field-error"><%= errors.title %></span><% } %>
+  </label>
+  <label>Credits (1–10)
+    <input name="credits" type="number" required min="1" max="10" step="1" value="<%= course.credits ?? '' %>">
+    <% if (errors && errors.credits) { %><span class="field-error"><%= errors.credits %></span><% } %>
+  </label>
+  <label>Trimester (1–12)
+    <input name="trimester" type="number" required min="1" max="12" step="1" value="<%= course.trimester ?? '' %>">
+    <% if (errors && errors.trimester) { %><span class="field-error"><%= errors.trimester %></span><% } %>
+  </label>
+  <label>Language
+    <select name="language" required>
+      <option value="en" <%= course.language === 'en' ? 'selected' : '' %>>English</option>
+      <option value="ru" <%= course.language === 'ru' ? 'selected' : '' %>>Russian</option>
+      <option value="kz" <%= course.language === 'kz' ? 'selected' : '' %>>Kazakh</option>
+    </select>
+    <% if (errors && errors.language) { %><span class="field-error"><%= errors.language %></span><% } %>
+  </label>
+  <label>Capacity (1–500)
+    <input name="capacity" type="number" required min="1" max="500" step="1" value="<%= course.capacity ?? '' %>">
+    <% if (errors && errors.capacity) { %><span class="field-error"><%= errors.capacity %></span><% } %>
+  </label>
+  <div class="actions">
+    <button type="submit">Save</button>
+    <a href="/courses">Cancel</a>
+  </div>
+</form>
+<%- include('../partials/footer') %>

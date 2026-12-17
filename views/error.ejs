@@ -1,0 +1,12 @@
+<%- include('partials/header', { title: `Error ${status}` }) %>
+<h1>Error <%= status %></h1>
+<p><%= message %></p>
+<% if (details && Object.keys(details).length > 0) { %>
+  <ul>
+    <% for (const [field, msg] of Object.entries(details)) { %>
+      <li><strong><%= field %></strong>: <%= msg %></li>
+    <% } %>
+  </ul>
+<% } %>
+<p><a href="/">Back to home</a></p>
+<%- include('partials/footer') %>

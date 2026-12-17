@@ -1,0 +1,85 @@
+<%- include('partials/header', { title: 'GPA Calculator — Course Platform' }) %>
+<h1>GPA calculator — AITU scale</h1>
+<p>Enter your courses. The server maps each percentage to a letter and computes the credit-weighted GPA.</p>
+
+<% if (errors && Object.keys(errors).length > 0) { %>
+  <div class="error-summary" role="alert">
+    <p>Please fix the following:</p>
+    <ul>
+      <% for (const [field, msg] of Object.entries(errors)) { %>
+        <li><strong><%= field %></strong>: <%= msg %></li>
+      <% } %>
+    </ul>
+  </div>
+<% } %>
+
+<form id="gpa-form" method="get" action="/calculator" class="course-form">
+  <div id="rows">
+    <% rows.forEach(function(row, index) { %>
+      <div class="course-row">
+        <label>Course name
+          <input name="name" type="text" maxlength="60" value="<%= row.name || '' %>">
+        </label>
+        <label>Credits (1-10)
+          <input name="credits" type="number" min="1" max="10" step="1" required value="<%= row.credits ?? '' %>">
+          <% if (errors['credits[' + index + ']']) { %><span class="field-error"><%= errors['credits[' + index + ']'] %></span><% } %>
+        </label>
+        <label>Percentage (0-100)
+          <input name="percentage" type="number" min="0" max="100" step="0.01" required value="<%= row.percentage ?? '' %>">
+          <% if (errors['percentage[' + index + ']']) { %><span class="field-error"><%= errors['percentage[' + index + ']'] %></span><% } %>
+        </label>
+        <button type="button" class="remove-row">Remove</button>
+      </div>
+    <% }); %>
+  </div>
+  <div class="actions">
+    <button type="button" id="add-row">Add course</button>
+    <button type="submit">Calculate GPA</button>
+  </div>
+</form>
+
+<template id="row-template">
+  <div class="course-row">
+    <label>Course name
+      <input name="name" type="text" maxlength="60">
+    </label>
+    <label>Credits (1-10)
+      <input name="credits" type="number" min="1" max="10" step="1" required>
+    </label>
+    <label>Percentage (0-100)
+      <input name="percentage" type="number" min="0" max="100" step="0.01" required>
+    </label>
+    <button type="button" class="remove-row">Remove</button>
+  </div>
+</template>
+
+<% if (result) { %>
+  <h2>Result</h2>
+  <% function letterClass(letter) {
+       if (letter.startsWith('A')) return 'letter-a';
+       if (letter.startsWith('B')) return 'letter-b';
+       if (letter.startsWith('C')) return 'letter-c';
+       if (letter.startsWith('D')) return 'letter-d';
+       return 'letter-f';
+     } %>
+  <p class="gpa">Credit-weighted GPA: <strong><%= result.gpa.toFixed(2) %></strong> over <%= result.totalCredits %> credits</p>
+  <table class="courses-table">
+    <thead>
+      <tr><th>Course</th><th>Credits</th><th>%</th><th>Letter</th><th>Points</th></tr>
+    </thead>
+    <tbody>
+      <% result.courses.forEach(function(course, index) { %>
+        <tr>
+          <td data-label="Course"><%= course.name || ('Course ' + (index + 1)) %></td>
+          <td data-label="Credits"><%= course.credits %></td>
+          <td data-label="%"><%= course.percentage %></td>
+          <td data-label="Letter"><span class="letter <%= letterClass(course.letter) %>"><%= course.letter %></span></td>
+          <td data-label="Points"><%= course.gpaPoints.toFixed(2) %></td>
+        </tr>
+      <% }); %>
+    </tbody>
+  </table>
+<% } %>
+
+<script type="module" src="/js/calculator.js"></script>
+<%- include('partials/footer') %>
