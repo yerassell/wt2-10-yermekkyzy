@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Error <%= status %> — Variant 10</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main>
+    <h1>Error <%= status %></h1>
+    <p><%= message %></p>
+    <% if (details && Object.keys(details).length > 0) { %>
+      <ul>
+        <% for (const [field, msg] of Object.entries(details)) { %>
+          <li><strong><%= field %></strong>: <%= msg %></li>
+        <% } %>
+      </ul>
+    <% } %>
+    <p><a href="/">Back to home</a></p>
+  </main>
+  <footer>Assel Yermekkyzy — 250577 — Variant 10</footer>
+</body>
+</html>
