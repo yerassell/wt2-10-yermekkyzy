@@ -1,0 +1,24 @@
+<%- include('../partials/header', { title: `${course.title} — Course Platform` }) %>
+<h1><%= course.title %></h1>
+<% if (msg === 'created') { %><p class="msg">Course created.</p><% } %>
+<% if (msg === 'updated') { %><p class="msg">Course updated.</p><% } %>
+
+<dl class="facts">
+  <dt>Code</dt><dd><%= course.code %></dd>
+  <dt>Credits</dt><dd><%= course.credits %></dd>
+  <dt>Trimester</dt><dd><%= course.trimester %></dd>
+  <dt>Language</dt><dd><%= course.language %></dd>
+  <dt>Capacity</dt><dd><%= course.capacity %></dd>
+  <dt>Created</dt><dd><%= course.createdAt %></dd>
+  <dt>Updated</dt><dd><%= course.updatedAt %></dd>
+</dl>
+
+<div class="actions">
+  <a class="button" href="/courses/<%= course.id %>/edit">Edit</a>
+  <form method="post" action="/courses/<%= course.id %>/delete" onsubmit="return confirm('Delete this course?')">
+    <button type="submit" class="danger">Delete</button>
+  </form>
+</div>
+
+<p><a href="/courses">Back to list</a></p>
+<%- include('../partials/footer') %>
