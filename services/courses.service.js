@@ -1,11 +1,11 @@
-import crypto from 'node:crypto';
 import * as repo from '../models/courses.repository.js';
 import { validationError, conflictError } from '../lib/errors.js';
 
 const LANGUAGES = ['en', 'ru', 'kz'];
 const SORT_FIELDS = ['title', 'credits', 'trimester', 'capacity'];
 
-export async function list({ q, language, sort, order } = {}) {
+function validateListQuery(query = {}) {
+  const { language, sort, order } = query;
   const errors = {};
 
   if (language !== undefined && language !== '' && !LANGUAGES.includes(language)) {
@@ -21,30 +21,55 @@ export async function list({ q, language, sort, order } = {}) {
   }
 
   if (Object.keys(errors).length > 0) throw validationError(errors);
+  return { sortField, sortOrder };
+}
 
-  let all = await repo.findAll();
-
-  if (q && String(q).trim() !== '') {
-    const needle = String(q).toLowerCase();
-    all = all.filter(
-      (c) => c.code.toLowerCase().includes(needle) || c.title.toLowerCase().includes(needle),
-    );
-  }
-  if (language) {
-    all = all.filter((c) => c.language === language);
-  }
-
-  const dir = sortOrder === 'desc' ? -1 : 1;
-  return [...all].sort((a, b) => {
-    const va = a[sortField];
-    const vb = b[sortField];
-    if (typeof va === 'number' && typeof vb === 'number') return (va - vb) * dir;
-    return String(va).localeCompare(String(vb)) * dir;
+export async function list(query = {}) {
+  const { q, language } = query;
+  const { sortField, sortOrder } = validateListQuery(query);
+  const { rows } = await repo.list({
+    q,
+    language,
+    sort: sortField,
+    order: sortOrder,
+    page: null,
+    limit: null,
   });
+  return rows;
+}
+
+export async function listPaged(query = {}) {
+  const { q, language } = query;
+  const { sortField, sortOrder } = validateListQuery(query);
+
+  const errors = {};
+  const page = query.page === undefined || query.page === '' ? 1 : Number(query.page);
+  if (!Number.isInteger(page) || page < 1) {
+    errors.page = 'page must be a positive integer';
+  }
+  const limit = query.limit === undefined || query.limit === '' ? 10 : Number(query.limit);
+  if (!Number.isInteger(limit) || limit < 1 || limit > 50) {
+    errors.limit = 'limit must be an integer between 1 and 50';
+  }
+  if (Object.keys(errors).length > 0) throw validationError(errors);
+
+  const { rows, total } = await repo.list({
+    q,
+    language,
+    sort: sortField,
+    order: sortOrder,
+    page,
+    limit,
+  });
+  return { data: rows, meta: { page, limit, total } };
 }
 
 export function getById(id) {
   return repo.findById(id);
+}
+
+export function getWithEnrollments(id) {
+  return repo.findWithEnrollments(id);
 }
 
 export async function create(input) {
@@ -52,19 +77,14 @@ export async function create(input) {
   if (existing) {
     throw conflictError('Course code already exists', { code: 'Course code already exists' });
   }
-  const now = new Date().toISOString();
-  const record = {
-    id: crypto.randomUUID(),
+  return repo.create({
     code: input.code,
     title: input.title,
     credits: input.credits,
     trimester: input.trimester,
     language: input.language,
     capacity: input.capacity,
-    createdAt: now,
-    updatedAt: now,
-  };
-  return repo.create(record);
+  });
 }
 
 export async function update(id, input) {
@@ -78,17 +98,14 @@ export async function update(id, input) {
     }
   }
 
-  const patch = {
+  return repo.update(id, {
     code: input.code,
     title: input.title,
     credits: input.credits,
     trimester: input.trimester,
     language: input.language,
     capacity: input.capacity,
-    updatedAt: new Date().toISOString(),
-  };
-
-  return repo.update(id, patch);
+  });
 }
 
 export function remove(id) {

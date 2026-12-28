@@ -1,0 +1,213 @@
+{
+  "info": {
+    "name": "WT2 Course Platform (A3)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "createdId", "value": "" },
+    { "key": "createdId2", "value": "" },
+    { "key": "newCodeA", "value": "" },
+    { "key": "newCodeB", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "01 - GET /api/courses",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('status 200', () => pm.response.to.have.status(200));",
+        "pm.test('shape', () => {",
+        "  const b = pm.response.json();",
+        "  pm.expect(b).to.have.property('data');",
+        "  pm.expect(b.meta).to.have.all.keys('page','limit','total');",
+        "  pm.expect(b.data).to.be.an('array');",
+        "});"
+      ]}}],
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/courses?page=1&limit=3" }
+    },
+    {
+      "name": "02 - POST /api/courses (create A)",
+      "event": [
+        { "listen": "prerequest", "script": { "type": "text/javascript", "exec": [
+          "pm.collectionVariables.set('newCodeA', 'PM' + String(Math.floor(1000 + Math.random() * 9000)));"
+        ]}},
+        { "listen": "test", "script": { "type": "text/javascript", "exec": [
+          "pm.test('status 201', () => pm.response.to.have.status(201));",
+          "pm.test('Location header', () => pm.expect(pm.response.headers.has('Location')).to.be.true);",
+          "pm.test('saved id', () => {",
+          "  const b = pm.response.json();",
+          "  pm.expect(b).to.have.property('id');",
+          "  pm.collectionVariables.set('createdId', b.id);",
+          "});"
+        ]}}
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\"code\":\"{{newCodeA}}\",\"title\":\"Postman A\",\"credits\":3,\"trimester\":2,\"language\":\"en\",\"capacity\":10}" },
+        "url": "{{baseUrl}}/api/courses"
+      }
+    },
+    {
+      "name": "03 - GET /api/courses/:id",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('status 200', () => pm.response.to.have.status(200));",
+        "pm.test('shape', () => {",
+        "  const b = pm.response.json();",
+        "  pm.expect(b).to.have.property('id').that.eql(pm.collectionVariables.get('createdId'));",
+        "  pm.expect(b.enrollments).to.be.an('array');",
+        "});"
+      ]}}],
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/courses/{{createdId}}" }
+    },
+    {
+      "name": "04 - PUT /api/courses/:id",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('status 200', () => pm.response.to.have.status(200));",
+        "pm.test('updated', () => {",
+        "  const b = pm.response.json();",
+        "  pm.expect(b.title).to.eql('Postman A (updated)');",
+        "  pm.expect(b.credits).to.eql(4);",
+        "});"
+      ]}}],
+      "request": {
+        "method": "PUT",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\"code\":\"{{newCodeA}}\",\"title\":\"Postman A (updated)\",\"credits\":4,\"trimester\":3,\"language\":\"en\",\"capacity\":15}" },
+        "url": "{{baseUrl}}/api/courses/{{createdId}}"
+      }
+    },
+    {
+      "name": "05 - POST /api/courses/:id/enrollments",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('status 201', () => pm.response.to.have.status(201));",
+        "pm.test('shape', () => {",
+        "  const b = pm.response.json();",
+        "  pm.expect(b).to.have.property('studentId');",
+        "  pm.expect(b).to.have.property('courseId').that.eql(pm.collectionVariables.get('createdId'));",
+        "});"
+      ]}}],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\"student_id\":\"10000000-0000-4000-8000-000000000005\"}" },
+        "url": "{{baseUrl}}/api/courses/{{createdId}}/enrollments"
+      }
+    },
+    {
+      "name": "06 - GET /api/courses/:id/enrollments",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('status 200', () => pm.response.to.have.status(200));",
+        "pm.test('shape', () => {",
+        "  const b = pm.response.json();",
+        "  pm.expect(b).to.be.an('array');",
+        "  pm.expect(b.length).to.be.greaterThan(0);",
+        "});"
+      ]}}],
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/courses/{{createdId}}/enrollments" }
+    },
+    {
+      "name": "07 - POST /api/courses (create B for clean delete)",
+      "event": [
+        { "listen": "prerequest", "script": { "type": "text/javascript", "exec": [
+          "pm.collectionVariables.set('newCodeB', 'PN' + String(Math.floor(1000 + Math.random() * 9000)));"
+        ]}},
+        { "listen": "test", "script": { "type": "text/javascript", "exec": [
+          "pm.test('status 201', () => pm.response.to.have.status(201));",
+          "const b = pm.response.json();",
+          "pm.collectionVariables.set('createdId2', b.id);"
+        ]}}
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\"code\":\"{{newCodeB}}\",\"title\":\"Postman B\",\"credits\":3,\"trimester\":2,\"language\":\"en\",\"capacity\":10}" },
+        "url": "{{baseUrl}}/api/courses"
+      }
+    },
+    {
+      "name": "08 - DELETE /api/courses/:id (204)",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('status 204', () => pm.response.to.have.status(204));"
+      ]}}],
+      "request": { "method": "DELETE", "url": "{{baseUrl}}/api/courses/{{createdId2}}" }
+    },
+    {
+      "name": "09 - GET /api/reports/course-enrollment-stats",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('status 200', () => pm.response.to.have.status(200));",
+        "pm.test('shape', () => {",
+        "  const b = pm.response.json();",
+        "  pm.expect(b).to.be.an('array');",
+        "  pm.expect(b[0]).to.have.property('enrollmentsCount');",
+        "  pm.expect(b[0]).to.have.property('avgGradePercent');",
+        "});"
+      ]}}],
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/reports/course-enrollment-stats" }
+    },
+    {
+      "name": "10 - GET /api/external/holidays",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "const broken = pm.environment.get('externalUpstreamBroken') === 'true';",
+        "if (broken) {",
+        "  pm.test('status 502 or 504 (upstream broken)', () => pm.expect([502, 504]).to.include(pm.response.code));",
+        "} else {",
+        "  pm.test('status 200', () => pm.response.to.have.status(200));",
+        "  pm.test('shape', () => {",
+        "    const b = pm.response.json();",
+        "    pm.expect(b).to.have.all.keys('year','country','count','holidays');",
+        "    pm.expect(b.holidays).to.be.an('array');",
+        "  });",
+        "}"
+      ]}}],
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/external/holidays?year=2026&country=KZ" }
+    },
+    {
+      "name": "[NEG] 11 - POST /api/courses invalid body",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('status 400', () => pm.response.to.have.status(400));",
+        "pm.test('details present', () => pm.expect(pm.response.json()).to.have.property('details'));"
+      ]}}],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\"code\":\"ZZ9999\",\"credits\":0,\"trimester\":2,\"language\":\"en\",\"capacity\":10}" },
+        "url": "{{baseUrl}}/api/courses"
+      }
+    },
+    {
+      "name": "[NEG] 12 - GET /api/courses/not-a-uuid",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('status 400', () => pm.response.to.have.status(400));"
+      ]}}],
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/courses/not-a-uuid" }
+    },
+    {
+      "name": "[NEG] 13 - GET /api/courses/unknown-uuid",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('status 404', () => pm.response.to.have.status(404));",
+        "pm.test('error NotFound', () => pm.expect(pm.response.json().error).to.eql('NotFound'));"
+      ]}}],
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/courses/00000000-0000-4000-8000-000000000000" }
+    },
+    {
+      "name": "[NEG] 14 - POST /api/courses duplicate WT2204",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('status 409', () => pm.response.to.have.status(409));",
+        "pm.test('error Conflict', () => pm.expect(pm.response.json().error).to.eql('Conflict'));"
+      ]}}],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\"code\":\"WT2204\",\"title\":\"Dup\",\"credits\":3,\"trimester\":2,\"language\":\"en\",\"capacity\":10}" },
+        "url": "{{baseUrl}}/api/courses"
+      }
+    },
+    {
+      "name": "[NEG] 15 - DELETE /api/courses/:id referenced (409)",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('status 409', () => pm.response.to.have.status(409));",
+        "pm.test('error Conflict', () => pm.expect(pm.response.json().error).to.eql('Conflict'));"
+      ]}}],
+      "request": { "method": "DELETE", "url": "{{baseUrl}}/api/courses/{{createdId}}" }
+    }
+  ]
+}
