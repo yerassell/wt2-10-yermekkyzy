@@ -11,7 +11,7 @@ const ERROR_NAME = {
   500: 'ServerError',
 };
 
-const PG_CODES = new Set(['23505', '23503', '23514', '22P02']);
+const PG_CODES = new Set(['23505', '23503', '23514', '22P02', '23001']);
 
 function pgErrorInfo(err, method) {
   switch (err.code) {
@@ -26,6 +26,7 @@ function pgErrorInfo(err, method) {
             : {},
       };
     case '23503':
+    case '23001':
       return {
         status: method === 'DELETE' ? 409 : 400,
         message: method === 'DELETE'

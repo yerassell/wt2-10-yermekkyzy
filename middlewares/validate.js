@@ -8,7 +8,7 @@ export function validate(schema) {
 
     for (const [field, rules] of Object.entries(schema)) {
       const raw = body[field];
-      const str = typeof raw === 'string' ? raw.trim() : '';
+      const str = raw === undefined || raw === null ? '' : String(raw).trim();
 
       if (rules.required && str === '') {
         errors[field] = `${field} is required`;
