@@ -46,7 +46,54 @@ npm run dev
 `code` is unique. Creating or updating a course with an existing `code` returns
 **409 Conflict** with `details.code = "Course code already exists"` shown under
 the field. This is enforced in `services/courses.service.js`.
+
+## A3 — Database (ER diagram)
+
+Mermaid ER diagram of the three related tables (`students`, `courses`, `enrollments`). GitHub renders it automatically; the same code can be pasted into [mermaid.live](https://mermaid.live) or dbdiagram.io.
+
+```mermaid
+erDiagram
+    STUDENTS ||--o{ ENROLLMENTS : "enrolls in"
+    COURSES  ||--o{ ENROLLMENTS : "has"
+    STUDENTS }o--o{ COURSES : "M:N via enrollments"
+
+    STUDENTS {
+        uuid id PK
+        varchar student_code UK "unique, >= 3 chars"
+        varchar full_name ">= 2 chars"
+        varchar email
+        timestamptz created_at "default now()"
+    }
+
+    COURSES {
+        uuid id PK
+        varchar code UK "pattern ^[A-Z]{2}[0-9]{4}$"
+        varchar title "search column, indexed"
+        int credits "1..10"
+        int trimester "1..12"
+        varchar language "enum en/ru/kz"
+        int capacity "1..500"
+        int seats_taken "0..capacity"
+        timestamptz created_at "default now()"
+        timestamptz updated_at "default now()"
+    }
+
+    ENROLLMENTS {
+        uuid id PK
+        uuid student_id FK "ON DELETE RESTRICT"
+        uuid course_id FK "ON DELETE RESTRICT"
+        numeric grade_percent "0..100 or NULL"
+        timestamptz created_at "default now()"
+        timestamptz updated_at "default now()"
+    }
 ```
+
+### Relationships
+
+- **students 1:N enrollments** — one student has many enrollments (`enrollments.student_id → students.id`)
+- **courses 1:N enrollments** — one course has many enrollments (`enrollments.course_id → courses.id`)
+- **students M:N courses** — through the link table `enrollments`; `UNIQUE (student_id, course_id)` prevents duplicate enrollment
+- **ON DELETE RESTRICT** on both FKs — deleting a student or course that still has enrollments is blocked (`23503` → 409) to protect enrollment history
 
 
 ## Environment variables
