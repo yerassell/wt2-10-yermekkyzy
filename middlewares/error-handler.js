@@ -2,6 +2,8 @@ const STATUS_BY_CODE = {
   VALIDATION: 400,
   NOT_FOUND: 404,
   CONFLICT: 409,
+  UPSTREAM: 502,
+  TIMEOUT: 504,
 };
 
 const ERROR_NAME = {
@@ -9,6 +11,8 @@ const ERROR_NAME = {
   404: 'NotFound',
   409: 'Conflict',
   500: 'ServerError',
+  502: 'BadGateway',
+  504: 'GatewayTimeout',
 };
 
 const PG_CODES = new Set(['23505', '23503', '23514', '22P02', '23001']);

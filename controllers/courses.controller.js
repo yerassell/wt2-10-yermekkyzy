@@ -1,5 +1,6 @@
 import * as coursesService from '../services/courses.service.js';
 import { notFoundError } from '../lib/errors.js';
+import * as nager from '../services/nager.client.js';
 
 export async function list(req, res) {
   const courses = await coursesService.list(req.query);
@@ -52,9 +53,35 @@ export async function listApi(req, res) {
   res.json({ data, meta });
 }
 
+const LANGUAGE_TO_COUNTRY = { en: 'US', ru: 'RU', kz: 'KZ' };
+
 export async function showApi(req, res) {
   const full = await coursesService.getWithEnrollments(req.course.id);
   if (!full) throw notFoundError('Course not found');
+
+  if (req.query.include === 'external') {
+    const year = new Date().getUTCFullYear();
+    const country = LANGUAGE_TO_COUNTRY[full.language] || 'KZ';
+    const holidays = await nager.getPublicHolidays(year, country);
+
+    const today = Date.UTC(
+      new Date().getUTCFullYear(),
+      new Date().getUTCMonth(),
+      new Date().getUTCDate(),
+    );
+    const nextHoliday = holidays
+      .filter((h) => new Date(`${h.date}T00:00:00Z`).getTime() >= today)
+      .sort((a, b) => a.date.localeCompare(b.date))[0] ?? null;
+
+    full.external = {
+      source: 'Nager.Date',
+      year,
+      country,
+      count: holidays.length,
+      nextHoliday,
+    };
+  }
+
   res.json(full);
 }
 
