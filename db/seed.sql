@@ -1,9 +1,9 @@
 INSERT INTO students (id, student_code, full_name, email) VALUES
-  ('10000000-0000-4000-8000-000000000001', 'AS250577', 'Assel Yermekkyzy', 'assel.yermekkyzy@example.com'),
-  ('10000000-0000-4000-8000-000000000002', 'ST2024001', 'Aida Sultanova', 'aida.sultanova@example.com'),
-  ('10000000-0000-4000-8000-000000000003', 'ST2024002', 'Dias Nurgaliyev', 'dias.nurgaliyev@example.com'),
-  ('10000000-0000-4000-8000-000000000004', 'ST2024003', 'Madina Kenzhe', 'madina.kenzhe@example.com'),
-  ('10000000-0000-4000-8000-000000000005', 'ST2024004', 'Timur Akhmetov', 'timur.akhmetov@example.com');
+  ('10000000-0000-4000-8000-000000000001', '250577', 'Assel Yermekkyzy', '250577@astanait.edu.kz'),
+  ('10000000-0000-4000-8000-000000000002', '250101', 'Aida Sultanova', '250101@astanait.edu.kz'),
+  ('10000000-0000-4000-8000-000000000003', '250102', 'Dias Nurgaliyev', '250102@astanait.edu.kz'),
+  ('10000000-0000-4000-8000-000000000004', '250103', 'Madina Kenzhe', '250103@astanait.edu.kz'),
+  ('10000000-0000-4000-8000-000000000005', '250104', 'Timur Akhmetov', '250104@astanait.edu.kz');
 
 INSERT INTO courses (id, code, title, credits, trimester, language, capacity) VALUES
   ('20000000-0000-4000-8000-000000000001', 'WT2204', 'Web Technologies 2', 5, 5, 'en', 30),

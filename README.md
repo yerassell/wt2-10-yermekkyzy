@@ -70,7 +70,7 @@ erDiagram
 ## Schema
 
 - `db/schema.sql` — `uuid` PKs (`gen_random_uuid()`), FKs RESTRICT, CHECKs for credits 1–10, trimester 1–12, language en/ru/kz, capacity 1–500, seats_taken ≤ capacity, grade 0–100, code pattern; UNIQUE on `code` and `(student_id, course_id)`; indexes on FK columns, `courses.title`, `courses.language`; `created_at timestamptz DEFAULT now()`.
-- `db/seed.sql` — 5 students, 10 courses, 7 enrollments, and student `AS250577` is the author.
+- `db/seed.sql` — 5 students, 10 courses, 7 enrollments, and student `250577` is the author.
 - `npm run db:setup` executes both files against `DATABASE_URL`.
 
 ## Why pg
